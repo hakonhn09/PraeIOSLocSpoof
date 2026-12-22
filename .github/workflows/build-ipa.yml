@@ -1,0 +1,72 @@
+name: Build unsigned IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Select newest stable Xcode
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Restore idevice static library
+        run: |
+          set -euo pipefail
+          mkdir -p Vendor/idevice
+          if [ ! -s Vendor/idevice/libidevice_ffi.a ]; then
+            curl -L --fail --retry 3 -o Vendor/idevice/libidevice_ffi.a \
+              https://raw.githubusercontent.com/ChrisMack32/Locus/bd0c1c39509ddc76ffe2c295624df903132b556f/Vendor/idevice/libidevice_ffi.a
+          fi
+          test -s Vendor/idevice/libidevice_ffi.a
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build unsigned Release archive
+        run: |
+          set -euo pipefail
+          rm -rf build
+          xcodebuild archive \
+            -project PraeSpoof.xcodeproj \
+            -scheme PraeSpoof \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath build/PraeSpoof.xcarchive \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY=""
+
+      - name: Package unsigned IPA
+        run: |
+          set -euo pipefail
+          APP="build/PraeSpoof.xcarchive/Products/Applications/PraeSpoof.app"
+          test -d "$APP"
+          test -d "$APP/PlugIns/LocusTunnel.appex"
+          rm -rf dist
+          mkdir -p dist/Payload
+          ditto "$APP" "dist/Payload/PraeSpoof.app"
+          (cd dist && ditto -c -k --norsrc --keepParent Payload ../PraeSpoof-2.0.0-unsigned.ipa)
+          ls -lh PraeSpoof-2.0.0-unsigned.ipa
+          shasum -a 256 PraeSpoof-2.0.0-unsigned.ipa
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: PraeSpoof-2.0.0-unsigned-ipa
+          path: PraeSpoof-2.0.0-unsigned.ipa
+          if-no-files-found: error
