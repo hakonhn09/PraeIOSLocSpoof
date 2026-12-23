@@ -9,7 +9,7 @@
 
 The workflow restores the 95 MB MIT idevice static library from the pinned upstream Locus commit if it is not present, installs XcodeGen, generates `PraeSpoof.xcodeproj`, builds Release for `generic/platform=iOS` with code signing disabled, checks that `PraeSpoof.app/PlugIns/LocusTunnel.appex` was embedded, and packages `Payload/` into `PraeSpoof-2.0.0-unsigned.ipa`.
 
-It uses the newest stable Xcode available on the `macos-latest` runner. If you need a specific Xcode version, change the `xcode-version` in `.github/workflows/build-ipa.yml` and rerun.
+The first successful build used the `macos-26-intel` runner because GitHub's macOS arm64 runners were capacity-constrained and timed out. It selects the newest stable Xcode installed on that image. If you need a specific Xcode version or label, change `runs-on` / `xcode-version` in `.github/workflows/build-ipa.yml` and rerun.
 
 ## Option 2 — Local Mac
 

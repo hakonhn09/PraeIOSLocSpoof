@@ -53,9 +53,16 @@ Both targets need the **Network Extension / Packet Tunnel** entitlement from the
 
 ## Status / honesty
 
-Source changes are complete for the features above. **This workspace is Windows and has no Xcode, Swift compiler, or iPhone**, so the unsigned IPA was not compiled and the device behavior was not executed here.
+**The unsigned IPA built successfully** on GitHub Actions on the `macos-26-intel` runner (run [51205881111](https://github.com/hakonhn09/PraeIOSLocSpoof/actions/runs/51205881111), source commit `009249608129ebcbbae56eba4d9f4c40d8a3a078`).
 
-What has been confirmed on the actual iPhone 17 Pro / iOS 27.2.1: Signulous signed the official WrapPin Tunnel IPA (main app + embedded Packet Tunnel `.appex`), installed it, the iOS "Allow VPN configuration" prompt appeared, and spoofing worked. That confirms the Signulous extension-signing route. It does not confirm the Prae Spoof build yet; its own bundle IDs still need signing and a device test.
+Verified from the artifact:
+
+- `PraeSpoof.app` display name **Prae Spoof**, bundle `com.epileptichurts.praespoof`, version 2.0.0 (build 5), minimum iOS 18.0
+- embedded `PlugIns/LocusTunnel.appex` with bundle `com.epileptichurts.praespoof.tunnel`
+- no `_CodeSignature` or `embedded.mobileprovision` (it is unsigned, waiting for Signulous)
+- RPPairing fallback and built-in tunnel strings present in the binary
+
+What has been confirmed on the actual iPhone 17 Pro / iOS 27.2.1: Signulous signed the official WrapPin Tunnel IPA (main app + embedded Packet Tunnel `.appex`), installed it, the iOS "Allow VPN configuration" prompt appeared, and spoofing worked. That confirms the Signulous extension-signing route. The Prae Spoof IPA still needs its own signing and device test.
 
 The pairing fallback used in that test — importing or pasting an RPPairing file that appears as `.txt` — is now exposed inside the Prae Spoof setup flow on iOS 27 as well.
 
